@@ -97,25 +97,253 @@
             font-size: 20px;
             letter-spacing: 0.5px;
         }
+        .card-container{
+    display:flex;
+    flex-direction:column;
+    gap:30px;
+    margin-top:30px;
+}
+
+    .crop-card{
+    width:100%;
+    height:420px;
+    perspective:1000px;
+}
+
+    .card-inner{
+    position:relative;
+    width:100%;
+    height:100%;
+    transition:transform 0.8s;
+    transform-style:preserve-3d;
+}
+
+    .crop-card:hover .card-inner{
+    transform:rotateY(180deg);
+}
+
+    .card-front,
+    .card-back{
+    position:absolute;
+    width:100%;
+    height:100%;
+    backface-visibility:hidden;
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.15);
+}
+
+    .card-front{
+    background:#43a047;
+    color:white;
+
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+}
+
+    .card-front h3{
+    font-size:32px;
+    margin-bottom:20px;
+}
+
+    .card-front p{
+    font-size:24px;
+}
+
+    .card-back{
+    background:white;
+    color:#333;
+    transform:rotateY(180deg);
+    overflow-y:auto;
+}
+
+    .card-back h3{
+    color:#2e7d32;
+    margin-bottom:15px;
+    text-align:center;
+}
+
+    .card-back p{
+    margin-bottom:20px;
+    line-height:1.5;
+}
+
+    .card-back table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+    .card-back th,
+    .card-back td{
+    border:1px solid #ddd;
+    padding:10px;
+    text-align:center;
+    font-size:14px;
+}
+
+    .card-back th{
+    background:#e8f5e9;
+}
     </style>
 </head>
 <body>
+
     <div class="container">
-        <h1>Crop Recommendation Tool</h1>
+
+        <h1> Crop Recommendation Tool</h1>
+
         <form method="POST">
-            <input type="text" name="city" placeholder="Enter City Name" required>
-            <input type="number" step="0.1" name="nitrogen" placeholder="Nitrogen (N)" required>
-            <input type="number" step="0.1" name="phosphorus" placeholder="Phosphorus (P)" required>
-            <input type="number" step="0.1" name="potassium" placeholder="Potassium (K)" required>
-            <input type="number" step="0.1" name="ph" placeholder="pH Level" required>
-            <button type="submit">Predict Crop</button>
+
+            <input type="text"
+                   name="city"
+                   placeholder="Enter City Name"
+                   required>
+
+            <input type="number"
+                   step="0.1"
+                   name="nitrogen"
+                   placeholder="Nitrogen (N)"
+                   required>
+
+            <input type="number"
+                   step="0.1"
+                   name="phosphorus"
+                   placeholder="Phosphorus (P)"
+                   required>
+
+            <input type="number"
+                   step="0.1"
+                   name="potassium"
+                   placeholder="Potassium (K)"
+                   required>
+
+            <input type="number"
+                   step="0.1"
+                   name="ph"
+                   placeholder="pH Level"
+                   required>
+
+            <input type="number"
+                   step="0.1"
+                   name="temperature"
+                   placeholder="Temperature"
+                   required>
+
+            <input type="number"
+                   step="0.1"
+                   name="humidity"
+                   placeholder="Humidity"
+                   required>
+
+            <input type="number"
+                   step="0.1"
+                   name="rainfall"
+                   placeholder="Rainfall"
+                   required>
+
+            <button type="submit">
+                Predict Crops
+            </button>
+
         </form>
 
-        {% if crop %}
-        <h3>Recommended Crop: {{ crop }}</h3>
+        {% if predictions %}
+
+        <div class="results">
+
+            <h2>Top 3 Recommended Crops</h2>
+
+            <div class="card-container">
+
+                {% for item in predictions %}
+
+                <div class="crop-card">
+
+                    <div class="card-inner">
+
+                        <!-- FRONT SIDE -->
+
+                        <div class="card-front">
+
+                            <h3>
+                                {{ loop.index }}. {{ item.crop }}
+                            </h3>
+
+                            <p>
+                                Confidence: {{ item.confidence }}%
+                            </p>
+
+                        </div>
+
+                        <!-- BACK SIDE -->
+
+                        <div class="card-back">
+
+                            <h3>{{ item.crop }}</h3>
+
+                            <p>
+                                {{ item.description }}
+                            </p>
+
+                            <table>
+
+                                <tr>
+                                    <th>Feature</th>
+                                    <th>Input</th>
+                                    <th>Ideal</th>
+                                    <th>Diff</th>
+                                </tr>
+
+                                {% for key, value in item.differences.items() %}
+
+                                <tr>
+
+                                    <td>{{ key }}</td>
+
+                                    <td>{{ value.user }}</td>
+
+                                    <td>{{ value.ideal }}</td>
+
+                                    <td>
+
+                                        {% if value.difference > 0 %}
+
+                                            +{{ value.difference }}
+
+                                        {% else %}
+
+                                            {{ value.difference }}
+
+                                        {% endif %}
+
+                                    </td>
+
+                                </tr>
+
+                                {% endfor %}
+
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
         {% endif %}
+
     </div>
+
 </body>
+
 </html>
 
 
